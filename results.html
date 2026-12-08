@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluation Results</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#eef2f5;color:#1b2a36}#app{max-width:700px;margin:0 auto;background:#fff;min-height:100vh;padding:14px}
+input,button{padding:11px;font-size:15px;border-radius:8px;border:1px solid #9aa7b2}button{background:#1d4ed8;color:#fff;border:0;margin-left:6px}
+.card{border:1px solid #cbd5df;border-radius:10px;padding:12px;margin:12px 0}.bar{background:#e2e8f0;border-radius:6px;height:10px;margin:3px 0 8px}.bar i{display:block;height:10px;border-radius:6px;background:#1d4ed8}
+.small{font-size:12px;color:#475569}.err{background:#fee2e2;color:#991b1b;padding:8px;border-radius:8px}li{margin:4px 0;font-size:14px}details{margin:8px 0}summary{cursor:pointer;font-weight:600}</style></head><body><div id="app">
+<h2>Evaluation results (private)</h2><input id="pin" type="password" placeholder="Admin PIN"><button onclick="load()">Open</button><div id="out"></div></div>
+<script>
+const SCRIPT_URL="PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+const SECTIONS=[
+{
+"id": "A",
+"name": "Regularity",
+"start": 1,
+"items": [
+"Punctuality in the class",
+"Regularity in taking classes",
+"Students' attendance/presence in the class of the teacher being evaluated",
+"Completes syllabus of the course in time",
+"Scheduled organization of assignments, class tests, group presentations, group discussions, quizzes and seminars",
+"Makes alternate arrangement of class in his/her absence"
+],
+"lab": false
+},
+{
+"id": "B",
+"name": "Subject Command",
+"start": 7,
+"items": [
+"Focus on syllabi",
+"Self-confidence",
+"Communication skills",
+"Conducting the classroom discussions",
+"Teaching the subject matter",
+"Delivery of structured lecture",
+"Skill of linking subject to life experience and creating interest in the subject",
+"Refers to latest developments in the field"
+],
+"lab": false
+},
+{
+"id": "C",
+"name": "Use of Teaching Methods / Teaching Aids",
+"start": 15,
+"items": [
+"Uses of teaching aids (OHP/Blackboard/PPTs)",
+"Blackboard/Whiteboard work in terms of legibility, visibility and structure",
+"Uses of innovative teaching methods",
+"Shares the answers of class tests or sessional test questions after the conduct of the tests",
+"Shows the evaluated answer books of class tests to the students",
+"Makes sure that he/she is being understood"
+],
+"lab": false
+},
+{
+"id": "D",
+"name": "Helping Attitude",
+"start": 21,
+"items": [
+"Helping approach towards varied academic interests of students",
+"Helps students by providing study material not readily available in textbooks (e-resources, e-journals, reference books, open courseware etc.)",
+"Helps students irrespective of ethnicity and culture/background",
+"Helps students irrespective of gender",
+"Helps students facing physical, emotional and learning challenges",
+"Approach towards developing professional skills among students",
+"Helps students in realizing career goals",
+"Helps students in realizing their strengths and developmental needs"
+],
+"lab": false
+},
+{
+"id": "E",
+"name": "Laboratory Interaction (only for laboratory courses)",
+"start": 29,
+"items": [
+"Regular checking of laboratory log books/note books",
+"Availability of teacher in the laboratory for the whole duration of laboratory hours",
+"Helping students in conducting experiments through instructions or demonstrations",
+"Helps students in exploring the area of study involved in the experiment",
+"Follows open-ended approach for conducting the experiments",
+"Takes interest in conduct of laboratory seminars, group discussions etc."
+],
+"lab": true
+},
+{
+"id": "F",
+"name": "Class Control",
+"start": 35,
+"items": [
+"Control mechanism in effectively conducting the class",
+"Students' participation in the class",
+"Skills of addressing inappropriate behaviour of students",
+"Tendency of inviting opinion and questions on subject matter from students",
+"Enhances learning by judicious reinforcement mechanism",
+"Inspires students for ethical conduct",
+"Acts as a role model"
+],
+"lab": false
+}
+];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bar=a=>`<div class="bar"><i style="width:${a/5*100}%"></i></div>`;
+async function load(){const o=document.getElementById("out");o.innerHTML="Loading...";
+try{const r=await fetch(SCRIPT_URL+"?action=results&pin="+encodeURIComponent(document.getElementById("pin").value));const j=await r.json();
+if(j.error){o.innerHTML='<div class="err">'+esc(j.error)+'</div>';return}
+o.innerHTML=j.teachers.map(t=>{if(t.hidden)return `<div class="card"><b>${esc(t.teacher)}</b><p class="small">${t.n} response(s). Hidden until at least ${j.min} responses, to protect anonymity.</p></div>`;
+return `<div class="card"><b>${esc(t.teacher)}</b> <span class="small">${t.n} responses | overall ${t.overall.toFixed(2)} / 5</span>
+${SECTIONS.map(s=>{const a=t.sec[s.id];if(a===null||a===undefined)return"";return `<details><summary>${s.id}. ${esc(s.name)}: ${a.toFixed(2)} / 5</summary>${bar(a)}${s.items.map((q,i)=>{const v=t.items[s.start+i-1];return v==null?"":`<div class="small">${s.start+i}. ${esc(q)}: <b>${v.toFixed(2)}</b></div>${bar(v)}`}).join("")}</details>`}).join("")}
+<b>Remarks</b><ul>${t.remarks.map(x=>"<li>"+esc(x)+"</li>").join("")||"<li class='small'>None</li>"}</ul></div>`}).join("")||"No responses yet."}
+catch(e){o.innerHTML='<div class="err">Could not load. Check the script URL and that it is deployed for Anyone.</div>'}}
+</script></body></html>
